@@ -1,0 +1,115 @@
+# 2019 GMC Sierra 1500 sunnypilot support/port report
+
+## Short version
+
+I collected a first route from a 2019 GMC Sierra 1500 on a comma four running sunnypilot `release-mici`. The vehicle is not listed as officially supported, but the device went onroad, completed firmware query, selected the GM/Silverado platform, and recorded a full route with CAN and camera data.
+
+This is a support/port request, not a request to bypass safety or force-enable controls.
+
+## Device and build
+
+- Device: comma four / `mici`
+- Hostname observed: `comma-9a9e834c`
+- Dongle ID: `d47d24d22778e197`
+- Software: sunnypilot
+- Remote: `https://github.com/sunnypilot/openpilot.git`
+- Branch: `release-mici`
+- Commit: `fba34f341fa71b83f9e9b980d2a9c8673b754f12`
+
+## Vehicle
+
+- Vehicle: GMC Sierra 1500
+- Year reported by owner: 2019
+- Requested review: whether this can be safely supported or ported from the existing GM Silverado/Sierra platform
+- Existing public support match is for GMC Sierra 1500 2020-21 with Driver Alert Package II, not 2019
+
+## Route
+
+- Main route ID: `00000001--18f43f079c`
+- Segments observed: `--0` through at least `--35`
+- Onroad time observed during collection: about 34.8 minutes
+- Local path on comma: `/data/media/0/realdata/00000001--18f43f079c--N`
+- Completed segments contain:
+  - `rlog.zst`
+  - `qlog.zst`
+  - `fcamera.hevc`
+  - `ecamera.hevc`
+  - `qcamera.ts`
+
+## What was observed
+
+- `IsOnroad=1`
+- `IsOffroad=0`
+- `ControlsReady=1`
+- `FirmwareQueryDone=1`
+- Panda ignition over CAN observed live: `True`
+- Safety model observed live: `gm`, parameter `1`
+- Controls allowed observed live: `False`
+- Live car state showed cruise available and cruise enabled
+- Gas and brake activity were captured
+- Turn signal activity was captured
+- Blind spot:
+  - left blind spot activity was observed in sampled logs
+  - right blind spot activity was not confirmed in the sample checked
+- Speed range in sampled logs reached about 81 mph
+
+## Platform/fingerprint notes
+
+The device selected/fingerprinted the platform as:
+
+```text
+CHEVROLET_SILVERADO
+```
+
+Earlier in the session, the device had this manual platform bundle saved:
+
+```json
+{
+  "platform": "CHEVROLET_SILVERADO",
+  "make": "GMC",
+  "brand": "gm",
+  "model": "Sierra 1500",
+  "year": ["2020", "2021"],
+  "package": "Driver Alert Package II",
+  "name": "GMC Sierra 1500 2020-21"
+}
+```
+
+Live monitoring showed:
+
+```text
+ignCAN=True
+ctrlAllowed=False
+safety=gm:1
+cruise_avail=True
+cruise_enabled=True
+```
+
+## Upload status
+
+The route exists locally on the comma. Cloud availability should be verified before assuming support can fetch it remotely.
+
+Observed upload-related state:
+
+- `OnroadUploads=1`
+- network route existed through `wlan0`
+- standard uploader showed `upload_ignored` for qlog/qcamera files
+- sunnylink uploader showed repeated `KeyError('url')`
+
+## Copy/paste support request
+
+I have a 2019 GMC Sierra 1500 connected to a comma four running sunnypilot `release-mici` at commit `fba34f341fa71b83f9e9b980d2a9c8673b754f12`.
+
+The vehicle is not officially listed as supported, but it goes onroad, firmware query completes, CAN is live, and the platform selected/fingerprinted as `CHEVROLET_SILVERADO` with GM safety model observed live as `gm:1`.
+
+Route for review:
+
+```text
+00000001--18f43f079c
+```
+
+The route has 35+ segments with `rlog`, `qlog`, front camera, wide camera, and qcamera files. The route includes cruise activity, gas/brake input, turn signal activity, and some left blind spot activity in sampled logs. Controls were not allowed during live monitoring.
+
+Can someone review whether this 2019 Sierra is compatible enough with the existing 2020-21 Sierra/Silverado GM platform for a proper safe port, or point out which fingerprints/firmware/messages are missing?
+
+I am not asking to bypass safety or force controls. I want the safe path to support or confirm incompatibility.
